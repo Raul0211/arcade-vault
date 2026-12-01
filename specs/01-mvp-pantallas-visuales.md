@@ -1,6 +1,6 @@
 # SPEC 01 — MVP visual de Arcade Vault
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** —
 > **Fecha:** 2026-11-27
 > **Objetivo:** Implementar en Next.js las cinco pantallas de `references/templates/` (Biblioteca, Detalle, Reproductor, Acceso y Salón de la Fama) con datos mock y sesión simulada, sin ningún juego real.
@@ -154,28 +154,28 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` termina sin errores de TypeScript ni de lint.
-- [ ] `npm run dev` arranca, y ninguna de las cinco rutas deja errores ni avisos de hidratación en la consola del navegador.
-- [ ] `/` muestra las 8 tarjetas de juego con su portada CSS, la mejor puntuación y el botón `JUGAR`.
-- [ ] Al escribir `cai` en el buscador solo queda `CAÍDA`.
-- [ ] Al pulsar el chip `SHOOTER` solo quedan `INVASORES` y `ROCAS`.
-- [ ] Si un filtro no deja ningún juego, aparece `NO HAY RESULTADOS`.
-- [ ] Al hacer clic en una tarjeta se navega a `/juegos/<id>`, que muestra portada, tags, descripción larga, `stat-strip` y un TOP 10.
-- [ ] `/juegos/no-existe` y `/juegos/no-existe/jugar` muestran el 404 retro.
-- [ ] En `/juegos/<id>/jugar` la puntuación sube sola. `PAUSA` la detiene y `REANUDAR` la reanuda.
-- [ ] `FIN` abre el modal `FIN DEL JUEGO`. `GUARDAR PUNTUACIÓN` añade una entrada a `av_scores` y muestra `▸ PUNTUACIÓN GUARDADA_`.
-- [ ] `JUGAR DE NUEVO` pone a cero la puntuación, las vidas (3) y el nivel (01).
-- [ ] En `/login`, la pestaña `CREAR CUENTA` muestra el campo de correo y la pestaña `INICIAR SESIÓN` lo oculta.
-- [ ] Al enviar el formulario con el usuario `kai` se navega a `/` y la navbar muestra `KAI ▾`.
-- [ ] Al recargar la página, la navbar sigue mostrando `KAI ▾`.
-- [ ] Al hacer clic en `KAI ▾` se cierra la sesión, la navbar vuelve a mostrar `Iniciar Sesión` y `av_user` desaparece de localStorage.
-- [ ] `/salon` muestra el podio con el puesto 01 en el centro y 12 filas en la tabla. Al cambiar de chip cambian los datos.
-- [ ] Con sesión iniciada y una puntuación guardada para `BLOQUE BUSTER`, `/salon` muestra esa puntuación en la fila `TU MEJOR MARCA EN BLOQUE BUSTER`.
-- [ ] Con sesión iniciada y sin puntuación guardada para el juego elegido, esa fila muestra `SIN MARCA`.
-- [ ] Sin sesión, la fila `TU MEJOR MARCA` no aparece.
-- [ ] El enlace activo de la navbar está resaltado en `/`, `/juegos/*` (Biblioteca) y `/salon`.
-- [ ] A 375px de ancho no hay scroll horizontal, la navbar muestra la hamburguesa y el podio se apila en una columna.
-- [ ] Ninguna ruta contiene la lógica de un juego real.
+- [x] `npm run build` termina sin errores de TypeScript ni de lint.
+- [x] `npm run dev` arranca, y ninguna de las cinco rutas deja errores ni avisos de hidratación en la consola del navegador.
+- [x] `/` muestra las 8 tarjetas de juego con su portada CSS, la mejor puntuación y el botón `JUGAR`.
+- [x] Al escribir `cai` en el buscador solo queda `CAÍDA`.
+- [x] Al pulsar el chip `SHOOTER` solo quedan `INVASORES` y `ROCAS`.
+- [x] Si un filtro no deja ningún juego, aparece `NO HAY RESULTADOS`.
+- [x] Al hacer clic en una tarjeta se navega a `/juegos/<id>`, que muestra portada, tags, descripción larga, `stat-strip` y un TOP 10.
+- [x] `/juegos/no-existe` y `/juegos/no-existe/jugar` muestran el 404 retro.
+- [x] En `/juegos/<id>/jugar` la puntuación sube sola. `PAUSA` la detiene y `REANUDAR` la reanuda.
+- [x] `FIN` abre el modal `FIN DEL JUEGO`. `GUARDAR PUNTUACIÓN` añade una entrada a `av_scores` y muestra `▸ PUNTUACIÓN GUARDADA_`.
+- [x] `JUGAR DE NUEVO` pone a cero la puntuación, las vidas (3) y el nivel (01).
+- [x] En `/login`, la pestaña `CREAR CUENTA` muestra el campo de correo y la pestaña `INICIAR SESIÓN` lo oculta.
+- [x] Al enviar el formulario con el usuario `kai` se navega a `/` y la navbar muestra `KAI ▾`.
+- [x] Al recargar la página, la navbar sigue mostrando `KAI ▾`.
+- [x] Al hacer clic en `KAI ▾` se cierra la sesión, la navbar vuelve a mostrar `Iniciar Sesión` y `av_user` desaparece de localStorage.
+- [x] `/salon` muestra el podio con el puesto 01 en el centro y 12 filas en la tabla. Al cambiar de chip cambian los datos.
+- [x] Con sesión iniciada y una puntuación guardada para `BLOQUE BUSTER`, `/salon` muestra esa puntuación en la fila `TU MEJOR MARCA EN BLOQUE BUSTER`.
+- [x] Con sesión iniciada y sin puntuación guardada para el juego elegido, esa fila muestra `SIN MARCA`.
+- [x] Sin sesión, la fila `TU MEJOR MARCA` no aparece.
+- [x] El enlace activo de la navbar está resaltado en `/`, `/juegos/*` (Biblioteca) y `/salon`.
+- [x] A 375px de ancho no hay scroll horizontal, la navbar muestra la hamburguesa y el podio se apila en una columna.
+- [x] Ninguna ruta contiene la lógica de un juego real.
 
 ## Decisiones
 
