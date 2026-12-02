@@ -4,7 +4,8 @@
 // canvas; si no, se mantiene la simulación visual de SPEC 01 (sin lógica de juego).
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { submitScore } from "@/app/actions/scores";
 import { useSession } from "@/components/session-provider";
 import { PLAYABLE_GAMES } from "@/games/registry";
 import type { Game } from "@/lib/games";
@@ -17,14 +18,26 @@ interface Run {
 const INITIAL_RUN: Run = { score: 0, level: 1 };
 const INITIAL_LIVES = 3;
 
+/** idle → saving → saved; si falla, saving → error → (REINTENTAR) saving… */
+type SaveState = "idle" | "saving" | "saved" | "error";
+
+const SAVE_LABEL: Record<SaveState, string> = {
+  idle: "GUARDAR PUNTUACIÓN",
+  saving: "GUARDANDO…",
+  saved: "¡GUARDADO!",
+  error: "REINTENTAR",
+};
+
 export function GamePlayer({ game }: { game: Game }) {
   const Playable = PLAYABLE_GAMES[game.id];
-  const { user, saveScore } = useSession();
+  const { user } = useSession();
   const [run, setRun] = useState<Run>(INITIAL_RUN);
   const lives = INITIAL_LIVES; // la simulación no resta vidas, igual que la plantilla
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  // Cerrojo síncrono: evita un segundo envío antes de que React pinte "GUARDANDO…".
+  const savingRef = useRef(false);
   // Solo para juegos con motor real.
   const [endRequested, setEndRequested] = useState(false);
   const [runId, setRunId] = useState(0);
@@ -52,7 +65,7 @@ export function GamePlayer({ game }: { game: Game }) {
     setRun(INITIAL_RUN);
     setPaused(false);
     setOver(false);
-    setSaved(false);
+    setSaveState("idle");
     if (Playable) {
       setEndRequested(false);
       setFinalScore(0);
@@ -60,10 +73,22 @@ export function GamePlayer({ game }: { game: Game }) {
     }
   };
 
-  const onSave = () => {
-    saveScore({ game: game.id, score: shownScore, name });
-    setSaved(true);
+  const onSave = async () => {
+    if (savingRef.current || saveState === "saving" || saveState === "saved") return;
+    savingRef.current = true;
+    setSaveState("saving");
+    try {
+      const result = await submitScore({ gameId: game.id, playerName: name, score: shownScore });
+      setSaveState(result.ok ? "saved" : "error");
+    } catch {
+      // Fallo de red al llamar a la Server Action.
+      setSaveState("error");
+    } finally {
+      savingRef.current = false;
+    }
   };
+
+  const saveLocked = saveState === "saving" || saveState === "saved";
 
   const onEnd = () => {
     if (Playable) setEndRequested(true);
@@ -173,21 +198,27 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2 id="game-over-title">FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{shownScore.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) => setEditedName(e.target.value.toUpperCase().slice(0, 10))}
-                  placeholder="TUS INICIALES"
-                  aria-label="Tus iniciales"
-                />
-                <button type="button" className="btn yellow" onClick={onSave}>
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
-            ) : (
-              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
-            )}
+            <div className="input-row">
+              <input
+                value={name}
+                onChange={(e) => setEditedName(e.target.value.toUpperCase().slice(0, 10))}
+                placeholder="TUS INICIALES"
+                aria-label="Tus iniciales"
+                disabled={saveLocked}
+              />
+              <button
+                type="button"
+                className={"btn " + (saveState === "saved" ? "saved" : saveState === "error" ? "magenta" : "yellow")}
+                onClick={onSave}
+                disabled={saveLocked}
+                aria-busy={saveState === "saving"}
+              >
+                {SAVE_LABEL[saveState]}
+              </button>
+            </div>
+            <div className="save-status" role="status" aria-live="polite">
+              {saveState === "error" && <span className="save-error">▸ ERROR AL GUARDAR_</span>}
+            </div>
             <div className="actions">
               <button type="button" className="btn" onClick={restart}>
                 JUGAR DE NUEVO

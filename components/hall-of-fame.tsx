@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSession } from "@/components/session-provider";
 import type { Game } from "@/lib/games";
 import { seededScores } from "@/lib/scores";
-import { readScores, type SavedScore } from "@/lib/session";
 
 const TOP_CLASS = [" top1", " top2", " top3"];
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -17,24 +16,12 @@ const fmtDate = (ms: number) => {
 export function HallOfFame({ games }: { games: Game[] }) {
   const { user } = useSession();
   const [tab, setTab] = useState(games[0].id);
-  const [saved, setSaved] = useState<SavedScore[]>([]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- lee av_scores tras montar (evita errores de hidratación)
-    setSaved(readScores());
-  }, []);
 
   const game = games.find((g) => g.id === tab) ?? games[0];
   const rows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
 
-  // Mejor puntuación real guardada en av_scores para el juego elegido.
-  const best = useMemo(
-    () =>
-      saved
-        .filter((s) => s.game === tab)
-        .reduce<SavedScore | null>((top, s) => (!top || s.score > top.score ? s : top), null),
-    [saved, tab],
-  );
+  // Provisional hasta el paso 8 de SPEC 04: TU MEJOR MARCA se leerá de la vista `leaderboard`.
+  const best = null as { score: number; at: number } | null;
   // Posición que ocuparía entre las 12 filas mock.
   const youRank = best ? rows.filter((r) => r.score > best.score).length + 1 : null;
 

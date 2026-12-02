@@ -1,21 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import {
-  appendScore,
-  clearUser,
-  normalizeName,
-  readUser,
-  writeUser,
-  type SavedScore,
-  type SessionUser,
-} from "@/lib/session";
+import { clearUser, normalizeName, readUser, writeUser, type SessionUser } from "@/lib/session";
 
 interface SessionContextValue {
   user: SessionUser | null;
   login: (name: string) => void;
   logout: () => void;
-  saveScore: (entry: Omit<SavedScore, "at">) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -41,11 +32,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }, []);
 
-  const saveScore = useCallback((entry: Omit<SavedScore, "at">) => {
-    appendScore(entry);
-  }, []);
-
-  const value = useMemo(() => ({ user, login, logout, saveScore }), [user, login, logout, saveScore]);
+  const value = useMemo(() => ({ user, login, logout }), [user, login, logout]);
 
   return <SessionContext value={value}>{children}</SessionContext>;
 }

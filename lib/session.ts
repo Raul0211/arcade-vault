@@ -5,16 +5,7 @@ export interface SessionUser {
   name: string;
 }
 
-export interface SavedScore {
-  game: string;
-  score: number;
-  name: string;
-  /** Date.now() en el momento de guardar */
-  at: number;
-}
-
 const USER_KEY = "av_user";
-const SCORES_KEY = "av_scores";
 
 export const DEFAULT_PLAYER = "PLAYER1";
 
@@ -41,22 +32,5 @@ export function writeUser(user: SessionUser): void {
 export function clearUser(): void {
   try {
     localStorage.removeItem(USER_KEY);
-  } catch {}
-}
-
-export function readScores(): SavedScore[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SCORES_KEY) || "[]");
-    return Array.isArray(raw) ? (raw as SavedScore[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function appendScore(entry: Omit<SavedScore, "at">): void {
-  try {
-    const all = readScores();
-    all.push({ ...entry, at: Date.now() });
-    localStorage.setItem(SCORES_KEY, JSON.stringify(all));
   } catch {}
 }
