@@ -1,6 +1,6 @@
 # SPEC 04 — Catálogo de juegos y leaderboard en Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02, SPEC 03
 > **Fecha:** 2026-12-02
 > **Objetivo:** Mover el catálogo de juegos y las puntuaciones a las tablas `games` y `scores` de Supabase, de modo que el TOP 10 del Detalle y el Salón de la Fama muestren puntuaciones reales guardadas desde el Reproductor.
