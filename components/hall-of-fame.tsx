@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@/components/session-provider";
-import { GAMES } from "@/lib/games";
+import type { Game } from "@/lib/games";
 import { seededScores } from "@/lib/scores";
 import { readScores, type SavedScore } from "@/lib/session";
 
@@ -14,9 +14,9 @@ const fmtDate = (ms: number) => {
   return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
 };
 
-export function HallOfFame() {
+export function HallOfFame({ games }: { games: Game[] }) {
   const { user } = useSession();
-  const [tab, setTab] = useState(GAMES[0].id);
+  const [tab, setTab] = useState(games[0].id);
   const [saved, setSaved] = useState<SavedScore[]>([]);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function HallOfFame() {
     setSaved(readScores());
   }, []);
 
-  const game = GAMES.find((g) => g.id === tab) ?? GAMES[0];
+  const game = games.find((g) => g.id === tab) ?? games[0];
   const rows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
 
   // Mejor puntuación real guardada en av_scores para el juego elegido.
@@ -48,7 +48,7 @@ export function HallOfFame() {
       </div>
 
       <div className="hall-tabs">
-        {GAMES.map((g) => (
+        {games.map((g) => (
           <button
             key={g.id}
             type="button"

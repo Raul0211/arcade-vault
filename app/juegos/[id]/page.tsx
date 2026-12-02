@@ -4,16 +4,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Leaderboard } from "@/components/leaderboard";
 import { LoadingScreen } from "@/components/loading-screen";
-import { GAMES, getGame } from "@/lib/games";
+import { getGame, getGames } from "@/lib/data/games";
 import { seededScores } from "@/lib/scores";
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+export async function generateStaticParams() {
+  const games = await getGames();
+  return games.map((g) => ({ id: g.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/juegos/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   return game ? { title: `${game.title} · Arcade Vault`, description: game.short } : {};
 }
 
@@ -28,7 +29,7 @@ export default function GameDetailPage({ params }: PageProps<"/juegos/[id]">) {
 
 async function GameDetail({ params }: { params: PageProps<"/juegos/[id]">["params"] }) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   if (!game) notFound();
 
   // Semilla distinta a la del Salón para que las tablas no coincidan.
