@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Leaderboard } from "@/components/leaderboard";
 import { LoadingScreen } from "@/components/loading-screen";
 import { getGame, getGames } from "@/lib/data/games";
-import { seededScores } from "@/lib/scores";
+import { getLeaderboard, type ScoreRow } from "@/lib/data/scores";
 
 export async function generateStaticParams() {
   const games = await getGames();
@@ -32,16 +32,15 @@ async function GameDetail({ params }: { params: PageProps<"/juegos/[id]">["param
   const game = await getGame(id);
   if (!game) notFound();
 
-  // Semilla distinta a la del Salón para que las tablas no coincidan.
-  const rows = seededScores(id.length * 31 + 3, 10);
-
   return (
     <div className="av-detail fade-in">
       <div className="flex flex-col gap-6">
         <div className="detail-cover">
           <div className={`cover-bg ${game.cover}`} />
         </div>
-        <Leaderboard title="TOP 10" rows={rows} />
+        <Suspense fallback={<Leaderboard title="TOP 10" status="loading" />}>
+          <Top10 gameId={game.id} />
+        </Suspense>
       </div>
 
       <div className="detail-info">
@@ -78,4 +77,16 @@ async function GameDetail({ params }: { params: PageProps<"/juegos/[id]">["param
       </div>
     </div>
   );
+}
+
+/** TOP 10 real. Si la lectura falla muestra SEÑAL PERDIDA sin romper el resto del Detalle. */
+async function Top10({ gameId }: { gameId: string }) {
+  let rows: ScoreRow[];
+  try {
+    rows = await getLeaderboard(gameId, 10);
+  } catch (error) {
+    console.error(error);
+    return <Leaderboard title="TOP 10" status="error" />;
+  }
+  return <Leaderboard title="TOP 10" rows={rows} />;
 }
