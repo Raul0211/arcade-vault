@@ -2,19 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { GameCard } from "@/components/game-card";
-import { CATS, GAMES } from "@/lib/games";
+import { CATS, type Game } from "@/lib/games";
 
 /** Minúsculas y sin tildes, para que "cai" encuentre "CAÍDA". */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-export function Library() {
+export function Library({ games }: { games: Game[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<(typeof CATS)[number]>("TODOS");
 
   const filtered = useMemo(() => {
     const needle = fold(q);
-    return GAMES.filter((g) => (cat === "TODOS" || g.cat === cat) && fold(g.title).includes(needle));
-  }, [q, cat]);
+    return games.filter((g) => (cat === "TODOS" || g.cat === cat) && fold(g.title).includes(needle));
+  }, [games, q, cat]);
 
   return (
     <div className="fade-in">

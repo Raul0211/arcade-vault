@@ -4,16 +4,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Leaderboard } from "@/components/leaderboard";
 import { LoadingScreen } from "@/components/loading-screen";
-import { GAMES, getGame } from "@/lib/games";
-import { seededScores } from "@/lib/scores";
+import { getGame, getGames } from "@/lib/data/games";
+import { getLeaderboard, type ScoreRow } from "@/lib/data/scores";
 
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+export async function generateStaticParams() {
+  const games = await getGames();
+  return games.map((g) => ({ id: g.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/juegos/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   return game ? { title: `${game.title} · Arcade Vault`, description: game.short } : {};
 }
 
@@ -28,11 +29,8 @@ export default function GameDetailPage({ params }: PageProps<"/juegos/[id]">) {
 
 async function GameDetail({ params }: { params: PageProps<"/juegos/[id]">["params"] }) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   if (!game) notFound();
-
-  // Semilla distinta a la del Salón para que las tablas no coincidan.
-  const rows = seededScores(id.length * 31 + 3, 10);
 
   return (
     <div className="av-detail fade-in">
@@ -40,7 +38,9 @@ async function GameDetail({ params }: { params: PageProps<"/juegos/[id]">["param
         <div className="detail-cover">
           <div className={`cover-bg ${game.cover}`} />
         </div>
-        <Leaderboard title="TOP 10" rows={rows} />
+        <Suspense fallback={<Leaderboard title="TOP 10" status="loading" />}>
+          <Top10 gameId={game.id} />
+        </Suspense>
       </div>
 
       <div className="detail-info">
@@ -77,4 +77,16 @@ async function GameDetail({ params }: { params: PageProps<"/juegos/[id]">["param
       </div>
     </div>
   );
+}
+
+/** TOP 10 real. Si la lectura falla muestra SEÑAL PERDIDA sin romper el resto del Detalle. */
+async function Top10({ gameId }: { gameId: string }) {
+  let rows: ScoreRow[];
+  try {
+    rows = await getLeaderboard(gameId, 10);
+  } catch (error) {
+    console.error(error);
+    return <Leaderboard title="TOP 10" status="error" />;
+  }
+  return <Leaderboard title="TOP 10" rows={rows} />;
 }
