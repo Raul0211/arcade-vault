@@ -1,5 +1,6 @@
 import { cacheTag } from "next/cache";
 
+import { formatScoreDate } from "@/lib/format";
 import { createPublicClient } from "@/lib/supabase/public";
 
 export interface ScoreRow {
@@ -9,14 +10,6 @@ export interface ScoreRow {
   score: number;
   /** "DD/MM/AAAA" a partir de `created_at` */
   date: string;
-}
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
-
-/** `created_at` (ISO) → "DD/MM/AAAA" en UTC, igual en servidor y navegador. */
-export function formatScoreDate(iso: string): string {
-  const d = new Date(iso);
-  return `${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
 }
 
 /**

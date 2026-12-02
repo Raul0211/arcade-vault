@@ -3,15 +3,12 @@
 import { updateTag } from "next/cache";
 
 import { getGame } from "@/lib/data/games";
-import { normalizeName } from "@/lib/session";
+import { toScorePlayerName } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 export type SubmitScoreResult = { ok: true } | { ok: false; error: string };
 
 const MAX_SCORE = 10_000_000;
-
-/** Caracteres que admite el CHECK de `scores.player_name`. */
-const NOT_ALLOWED_IN_NAME = /[^A-Z0-9_ÁÉÍÓÚÑ ]/g;
 
 /**
  * Guarda una puntuación en `scores` e invalida el leaderboard de ese juego.
@@ -33,9 +30,8 @@ export async function submitScore(input: {
     if (typeof playerName !== "string") {
       return { ok: false, error: "NOMBRE NO VÁLIDO" };
     }
-    // normalizeName → mayúsculas y máx. 10; luego se quitan los caracteres
-    // que no admite el CHECK de la BD (guiones, emojis, ü…).
-    const name = normalizeName(playerName).replace(NOT_ALLOWED_IN_NAME, "").trim();
+    // normalizeName + sin los caracteres que no admite el CHECK (guiones, emojis, ü…).
+    const name = toScorePlayerName(playerName);
     if (name === "") {
       return { ok: false, error: "NOMBRE NO VÁLIDO" };
     }

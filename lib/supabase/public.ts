@@ -16,5 +16,11 @@ export function createPublicClient(): SupabaseClient<Database> {
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    global: {
+      // La caché la gestiona "use cache" + cacheTag en lib/data/. Sin esto, Next
+      // guarda además cada fetch en su caché de datos (.next/cache/fetch-cache),
+      // que sobrevive entre builds y sirve respuestas viejas al recompilar.
+      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+    },
   });
 }

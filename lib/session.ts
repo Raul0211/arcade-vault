@@ -14,6 +14,14 @@ export function normalizeName(name: string): string {
   return (name.trim() || DEFAULT_PLAYER).toUpperCase().slice(0, 10);
 }
 
+/**
+ * Nombre tal como se guarda en `scores.player_name`: `normalizeName` y sin los
+ * caracteres que no admite el CHECK de la BD. Puede quedar vacío.
+ */
+export function toScorePlayerName(name: string): string {
+  return normalizeName(name).replace(/[^A-Z0-9_ÁÉÍÓÚÑ ]/g, "").trim();
+}
+
 export function readUser(): SessionUser | null {
   try {
     const raw = JSON.parse(localStorage.getItem(USER_KEY) || "null");
