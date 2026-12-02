@@ -976,6 +976,61 @@ a { color: inherit; text-decoration: none; }
   .hall-table .tr .pl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
+/* ===== estado (diagnóstico, solo desarrollo) ===== */
+.av-status {
+  max-width: 720px;
+  margin: 48px auto 80px;
+  padding: 0 32px;
+}
+.status-panel {
+  position: relative;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 28px;
+}
+.status-panel::before {
+  content: ""; position: absolute; inset: 4px; pointer-events: none;
+  border: 1px dashed rgba(0,245,255,0.18);
+}
+.status-head { margin-bottom: 24px; }
+.status-head h1 { margin: 0; font-size: clamp(16px, 3vw, 22px); letter-spacing: 0.12em; }
+.status-head p { margin: 10px 0 0; color: var(--ink-faint); font-size: 11px; letter-spacing: 0.14em; }
+.status-list { list-style: none; margin: 0; padding: 0; }
+.status-row { padding: 16px 0; border-top: 1px solid var(--line-2); }
+.status-row:last-child { border-bottom: 1px solid var(--line-2); }
+.status-line {
+  display: flex; align-items: baseline; gap: 12px;
+  font-family: var(--pixel); font-size: 12px; letter-spacing: 0.08em;
+}
+.status-name { color: var(--ink); white-space: nowrap; }
+.status-dots {
+  flex: 1; min-width: 24px;
+  border-bottom: 2px dotted var(--ink-faint);
+  transform: translateY(-4px);
+}
+.status-val { white-space: nowrap; }
+.status-row.ok .status-val { color: var(--green); text-shadow: 0 0 6px rgba(0,255,136,0.6), 0 0 16px rgba(0,255,136,0.35); }
+.status-row.err .status-val { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.65), 0 0 16px rgba(255,0,110,0.45); }
+.status-row.wait .status-val { color: var(--yellow); }
+.status-row .blink { animation: blink 1.2s steps(1,end) infinite; }
+.status-meta {
+  display: flex; justify-content: space-between; gap: 16px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.status-detail { color: var(--ink-dim); overflow-wrap: anywhere; }
+.status-row.err .status-detail { color: var(--ink); }
+.status-ms { color: var(--ink-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.status-foot { margin: 20px 0 0; color: var(--ink-faint); font-size: 11px; letter-spacing: 0.12em; }
+@media (max-width: 480px) {
+  .av-status { padding: 0 16px; margin-top: 24px; }
+  .status-panel { padding: 20px 16px; }
+  .status-line { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-row .blink { animation: none; }
+}
+
 /* misc */
 .divider { height: 1px; background: var(--line); margin: 8px 0; }
 .fade-in { animation: fadeIn 240ms ease-out; }

@@ -1,6 +1,6 @@
 # SPEC 02 — Integración base con Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-01
 > **Objetivo:** Conectar la app de Next.js con el proyecto de Supabase mediante clientes de servidor y navegador reutilizables, y verificar la conexión en una página de diagnóstico solo para desarrollo.
@@ -96,7 +96,8 @@ Convenciones:
    - Antes de escribirlo, consultar en `node_modules/next/dist/docs/01-app/` cómo afecta `cookies()` a Cache Components (APIs dinámicas y Suspense).
 6. **Página de diagnóstico.** Crear `app/estado/page.tsx`:
    - Si `process.env.NODE_ENV === "production"`, llamar a `notFound()`.
-   - Comprobación `API REST`: petición `fetch` a `${SUPABASE_URL}/rest/v1/` con la cabecera `apikey`. OK si la respuesta no es 401 ni un error de red.
+   - Comprobación `API REST`: petición `fetch` a una tabla que no existe (`${SUPABASE_URL}/rest/v1/__estado_diagnostico?select=*&limit=0`) con la cabecera `apikey`. OK si la respuesta no es 401 ni un error de red: con una key válida responde 404 y con una inválida, 401.
+     - No se usa la raíz `/rest/v1/` porque exige una secret key y responde 401 (`Secret API key required`) incluso con una publishable key válida.
    - Comprobación `AUTH`: `(await createClient()).auth.getClaims()`. Sin sesión debe devolver claims nulos sin error, y eso cuenta como OK.
    - El contenido dinámico va dentro de `<Suspense>` con un fallback retro, para cumplir con Cache Components.
    - Muestra un panel con cada comprobación, su estado (`OK` en verde, `ERROR` en rojo/magenta), el detalle y los ms.
@@ -104,19 +105,20 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr` en `dependencies`.
-- [ ] `npm run build` termina sin errores de TypeScript ni de lint.
-- [ ] `.env.example` está versionado y contiene `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sin valores.
-- [ ] `.env.local` no aparece en `git status`.
+- [x] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr` en `dependencies`.
+- [x] `npm run build` termina sin errores de TypeScript ni de lint.
+- [x] `.env.example` está versionado y contiene `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sin valores.
+- [x] `.env.local` no aparece en `git status`.
 - [ ] Ningún archivo versionado contiene la URL del proyecto ni la publishable key.
-- [ ] Existen `lib/supabase/env.ts`, `lib/supabase/client.ts` y `lib/supabase/server.ts` con las firmas del modelo de datos.
-- [ ] Con `npm run dev`, `/estado` muestra `API REST · OK` y `AUTH · OK`.
-- [ ] Si se cambia la publishable key de `.env.local` por un valor inválido y se reinicia `dev`, `/estado` muestra `ERROR` en `API REST` con un mensaje, sin romper la página.
-- [ ] Si se elimina una variable de `.env.local`, el error indica qué variable falta.
-- [ ] Con `npm run build && npm run start`, `/estado` muestra el 404 retro.
-- [ ] `/estado` no aparece en la navbar ni en el menú móvil.
-- [ ] Las rutas de SPEC 01 (`/`, `/juegos/[id]`, `/juegos/[id]/jugar`, `/login`, `/salon`) funcionan igual que antes y la sesión mock sigue usando localStorage.
-- [ ] `/estado` no deja errores ni avisos de hidratación en la consola del navegador.
+  - **Incumplido.** La URL de la API y la publishable key solo están en `.env.local`, pero `.mcp.json` (versionado antes de esta spec) contiene el `project_ref` del proyecto en la URL del MCP. Se resolverá en una spec propia.
+- [x] Existen `lib/supabase/env.ts`, `lib/supabase/client.ts` y `lib/supabase/server.ts` con las firmas del modelo de datos.
+- [x] Con `npm run dev`, `/estado` muestra `API REST · OK` y `AUTH · OK`.
+- [x] Si se cambia la publishable key de `.env.local` por un valor inválido y se reinicia `dev`, `/estado` muestra `ERROR` en `API REST` con un mensaje, sin romper la página.
+- [x] Si se elimina una variable de `.env.local`, el error indica qué variable falta.
+- [x] Con `npm run build && npm run start`, `/estado` muestra el 404 retro.
+- [x] `/estado` no aparece en la navbar ni en el menú móvil.
+- [x] Las rutas de SPEC 01 (`/`, `/juegos/[id]`, `/juegos/[id]/jugar`, `/login`, `/salon`) funcionan igual que antes y la sesión mock sigue usando localStorage.
+- [x] `/estado` no deja errores ni avisos de hidratación en la consola del navegador.
 
 ## Decisiones
 
@@ -156,5 +158,6 @@ Convenciones:
 - Edge Functions.
 - Supabase CLI y entorno local con Docker.
 - Tests automatizados.
+- Sacar el `project_ref` de `.mcp.json` versionado (criterio de aceptación incumplido, va en otra spec).
 
 Cada uno de estos, si llega, irá en su propia spec.
