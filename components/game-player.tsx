@@ -1,10 +1,12 @@
 "use client";
 
-// Simulación visual del reproductor: NO contiene lógica de ningún juego real.
+// Reproductor. Si el juego tiene motor en PLAYABLE_GAMES se juega de verdad en un
+// canvas; si no, se mantiene la simulación visual de SPEC 01 (sin lógica de juego).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "@/components/session-provider";
+import { PLAYABLE_GAMES } from "@/games/registry";
 import type { Game } from "@/lib/games";
 
 interface Run {
@@ -16,18 +18,23 @@ const INITIAL_RUN: Run = { score: 0, level: 1 };
 const INITIAL_LIVES = 3;
 
 export function GamePlayer({ game }: { game: Game }) {
+  const Playable = PLAYABLE_GAMES[game.id];
   const { user, saveScore } = useSession();
   const [run, setRun] = useState<Run>(INITIAL_RUN);
   const lives = INITIAL_LIVES; // la simulación no resta vidas, igual que la plantilla
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Solo para juegos con motor real.
+  const [endRequested, setEndRequested] = useState(false);
+  const [runId, setRunId] = useState(0);
+  const [finalScore, setFinalScore] = useState(0);
   // null = el jugador aún no ha editado el nombre; se usa el de la sesión (que llega tras montar).
   const [editedName, setEditedName] = useState<string | null>(null);
   const name = editedName ?? user?.name ?? "INVITADO";
 
   useEffect(() => {
-    if (over || paused) return;
+    if (Playable || over || paused) return;
     const t = setInterval(() => {
       setRun((r) => {
         const score = r.score + Math.floor(10 + Math.random() * 90);
@@ -37,18 +44,40 @@ export function GamePlayer({ game }: { game: Game }) {
       });
     }, 220);
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [Playable, over, paused]);
+
+  const shownScore = Playable ? finalScore : run.score;
 
   const restart = () => {
     setRun(INITIAL_RUN);
     setPaused(false);
     setOver(false);
     setSaved(false);
+    if (Playable) {
+      setEndRequested(false);
+      setFinalScore(0);
+      setRunId((id) => id + 1);
+    }
   };
 
   const onSave = () => {
-    saveScore({ game: game.id, score: run.score, name });
+    saveScore({ game: game.id, score: shownScore, name });
     setSaved(true);
+  };
+
+  const onEnd = () => {
+    if (Playable) setEndRequested(true);
+    else setOver(true);
+  };
+
+  const onGameOver = (score: number) => {
+    setFinalScore(score);
+    setOver(true);
+  };
+
+  const onPauseRequest = () => {
+    if (over) return;
+    setPaused((p) => !p);
   };
 
   return (
@@ -59,24 +88,36 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="l">Jugador</div>
             <div className="v text-ink!">{name}</div>
           </div>
-          <div className="hud-stat">
-            <div className="l">Puntuación</div>
-            <div className="v">{run.score.toLocaleString("es-ES")}</div>
-          </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
-          </div>
-          <div className="hud-stat level">
-            <div className="l">Nivel</div>
-            <div className="v">{String(run.level).padStart(2, "0")}</div>
-          </div>
+          {!Playable && (
+            <>
+              <div className="hud-stat">
+                <div className="l">Puntuación</div>
+                <div className="v">{run.score.toLocaleString("es-ES")}</div>
+              </div>
+              <div className="hud-stat lives">
+                <div className="l">Vidas</div>
+                <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+              </div>
+              <div className="hud-stat level">
+                <div className="l">Nivel</div>
+                <div className="v">{String(run.level).padStart(2, "0")}</div>
+              </div>
+            </>
+          )}
         </div>
         <div className="hud-actions">
-          <button type="button" className="btn yellow" onClick={() => setPaused((p) => !p)}>
+          <button
+            type="button"
+            className="btn yellow"
+            onClick={(e) => {
+              // Sin foco en el botón, Space no lo vuelve a pulsar mientras se juega.
+              if (Playable) e.currentTarget.blur();
+              setPaused((p) => !p);
+            }}
+          >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
-          <button type="button" className="btn magenta" onClick={() => setOver(true)}>
+          <button type="button" className="btn magenta" onClick={onEnd}>
             FIN
           </button>
           <Link href={`/juegos/${game.id}`} className="btn ghost">
@@ -87,13 +128,23 @@ export function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena" aria-hidden>
-            <div className="grid-floor" />
-            <div className="enemy e1" />
-            <div className="enemy e2" />
-            <div className="enemy e3" />
-            <div className="player-ship" />
-          </div>
+          {Playable ? (
+            <Playable
+              paused={paused}
+              endRequested={endRequested}
+              runId={runId}
+              onGameOver={onGameOver}
+              onPauseRequest={onPauseRequest}
+            />
+          ) : (
+            <div className="game-arena" aria-hidden>
+              <div className="grid-floor" />
+              <div className="enemy e1" />
+              <div className="enemy e2" />
+              <div className="enemy e3" />
+              <div className="player-ship" />
+            </div>
+          )}
           {paused && (
             <div className="crt-content z-5 bg-black/60">
               <div>
@@ -110,12 +161,18 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
+      {Playable && (
+        <p className="mono mt-4 text-center text-[11px] tracking-[0.16em] text-ink-dim">
+          ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P PAUSA
+        </p>
+      )}
+
       {over && (
         <div className="modal-bd">
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
             <h2 id="game-over-title">FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
-            <div className="final">{run.score.toLocaleString("es-ES")}</div>
+            <div className="final">{shownScore.toLocaleString("es-ES")}</div>
             {!saved ? (
               <div className="input-row">
                 <input
