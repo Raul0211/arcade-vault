@@ -11,7 +11,16 @@ export interface GameCanvasProps {
   onPauseRequest(): void;
 }
 
+export interface PlayableGame {
+  Component: ComponentType<GameCanvasProps>;
+  /** Leyenda bajo el CRT. */
+  controls: string;
+}
+
 /** Juegos con motor real. Los ids que no aparecen aquí usan la simulación del Reproductor. */
-export const PLAYABLE_GAMES: Partial<Record<string, ComponentType<GameCanvasProps>>> = {
-  asteroides: AsteroidesCanvas,
+export const PLAYABLE_GAMES: Partial<Record<string, PlayableGame>> = {
+  asteroides: {
+    Component: AsteroidesCanvas,
+    controls: "← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P PAUSA",
+  },
 };

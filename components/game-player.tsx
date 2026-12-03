@@ -29,7 +29,8 @@ const SAVE_LABEL: Record<SaveState, string> = {
 };
 
 export function GamePlayer({ game }: { game: Game }) {
-  const Playable = PLAYABLE_GAMES[game.id];
+  const playable = PLAYABLE_GAMES[game.id];
+  const Playable = playable?.Component;
   const { user } = useSession();
   const [run, setRun] = useState<Run>(INITIAL_RUN);
   const lives = INITIAL_LIVES; // la simulación no resta vidas, igual que la plantilla
@@ -186,9 +187,9 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
-      {Playable && (
+      {playable && (
         <p className="mono mt-4 text-center text-[11px] tracking-[0.16em] text-ink-dim">
-          ← → ROTAR · ↑ PROPULSAR · ESPACIO DISPARAR · P PAUSA
+          {playable.controls}
         </p>
       )}
 
