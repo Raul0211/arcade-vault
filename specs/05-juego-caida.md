@@ -1,6 +1,6 @@
 # SPEC 05 — Juego jugable: CAÍDA
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 03, SPEC 04
 > **Fecha:** 2026-12-03
 > **Objetivo:** Portar el Tetris de `references/started-games/03-tetris/` a un motor TypeScript en canvas para el juego `CAÍDA`, jugable en el Reproductor y con su puntuación guardada en el leaderboard de Supabase.
