@@ -1,6 +1,6 @@
 # SPEC 06 — Juego jugable: BLOQUE BUSTER
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 03, SPEC 04
 > **Fecha:** 2026-12-03
 > **Objetivo:** Portar el Arkanoid de `references/started-games/04-arkanoid/` a un motor TypeScript en canvas para el juego `BLOQUE BUSTER`, jugable en el Reproductor y con su puntuación guardada en el leaderboard de Supabase.
