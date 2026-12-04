@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { createTetrisEngine } from "@/games/caida/engine";
-import type { TetrisEngine } from "@/games/caida/types";
+import { createBreakoutEngine } from "@/games/arkanoid/engine";
+import type { BreakoutEngine } from "@/games/arkanoid/types";
 import type { GameCanvasProps } from "@/games/registry";
 
 // Dispositivos sin teclado: el juego no arranca y se muestra un aviso.
@@ -21,7 +21,7 @@ function useTouchOnly() {
   return useSyncExternalStore(subscribeTouchOnly, isTouchOnly, () => false);
 }
 
-export function CaidaCanvas({
+export function ArkanoidCanvas({
   paused,
   endRequested,
   runId,
@@ -29,7 +29,7 @@ export function CaidaCanvas({
   onPauseRequest,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const engineRef = useRef<TetrisEngine | null>(null);
+  const engineRef = useRef<BreakoutEngine | null>(null);
 
   // Callbacks en refs: cambiar de callback no recrea el motor.
   const onGameOverRef = useRef(onGameOver);
@@ -51,7 +51,7 @@ export function CaidaCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || isTouchOnly()) return;
-    const engine = createTetrisEngine(canvas, {
+    const engine = createBreakoutEngine(canvas, {
       onGameOver: (score) => onGameOverRef.current(score),
       onPauseRequest: () => onPauseRequestRef.current(),
     });
@@ -110,7 +110,7 @@ export function CaidaCanvas({
       <canvas
         ref={canvasRef}
         className="mono absolute inset-0 block h-full w-full"
-        aria-label="Partida de CAÍDA"
+        aria-label="Partida de ARKANOID"
       />
       {touchOnly && (
         <div className="crt-content z-5">

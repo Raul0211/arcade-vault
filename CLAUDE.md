@@ -16,10 +16,10 @@ Built so far (see `specs/`, all implemented):
 | 02 `integracion-supabase` | Supabase clients (`lib/supabase/`), env validation, `/estado` diagnostics page |
 | 03 `juego-asteroides` | First real game (ASTEROIDES, canvas engine) and the `games/registry.ts` pattern |
 | 04 `leaderboard-y-tabla-juegos` | Catalog read from the `games` table, leaderboard from the `leaderboard` view, score saving via Server Action |
-| 05 `juego-caida` | CAÍDA (Tetris port) |
-| 06 `juego-bloque-buster` | BLOQUE BUSTER (Arkanoid port, with levels) |
+| 05 `juego-caida` | CAÍDA (Tetris port), luego renombrado a TETRIS (`tetris`) |
+| 06 `juego-bloque-buster` | BLOQUE BUSTER (Arkanoid port, with levels), luego renombrado a ARKANOID (`arkanoid`) |
 
-Still **mock**: the session/login (`lib/session.ts`, `components/auth-form.tsx` — player name in `localStorage`, no real auth), and the `best`/`plays` columns of `games`. Games not in the registry use a simulated score loop in the player.
+Still **mock**: the session/login (`lib/session.ts`, `components/auth-form.tsx` — player name in `localStorage`, no real auth), and the `best`/`plays` columns of `games`. The catalog only contains implemented games (the placeholder rows `serpentina`, `gloton`, `invasores`, `ranaria`, `duelo-pixel` and their covers were removed, along with the `VERSUS` filter chip); a game in the table but not in the registry would fall back to a simulated score loop in the player.
 
 ## Spec Driven Design and skills
 
@@ -30,7 +30,7 @@ Development follows **Spec Driven Design**. Write the spec before implementing a
 - `/add-game <reference folder or game name>` — project-specific skill. Produces a game spec (does not write code) for porting a game from `references/started-games/` or designing one from scratch, prefilled with the SPEC 03/04 patterns. Supporting files: `template.md`, `integration.md` (the real integration contract), `porting.md` (porting checklist). Implement afterwards with `/spec-impl`.
 - `/frontend-design` — **Usa siempre /frontend-design para diseñar la interfaz de usuario** (including new `cover-*` game covers).
 
-Reference material (not part of the app): `references/templates/` (original JSX/CSS mockups of the UI) and `references/started-games/` (standalone vanilla-JS games used as porting sources; their `game.js` is the source of truth over their README).
+Reference material (not part of the app): `references/templates/` (original JSX/CSS mockups of the UI), `references/started-games/` (standalone vanilla-JS games used as porting sources; their `game.js` is the source of truth over their README) and `references/implemented-games.md` (table of the games in the catalog: id, title, short description; keep it in sync when adding, renaming or removing a game).
 
 ## Commands
 
@@ -74,4 +74,4 @@ No test runner is configured. Verify UI changes in the browser (Playwright MCP i
   - `games/<id>/engine.ts` + `types.ts`: framework-free engine, no globals, created by a factory (`createXEngine(canvas, callbacks)`), exposing `pause/resume/restart/end/destroy` and calling `onGameOver(score)` once and `onPauseRequest()`. Logical world is **800×600 (4:3)** to fill the `.crt-screen`; HUD is drawn on the canvas; neon palette with `shadowBlur`.
   - `components/games/<id>-canvas.tsx`: `"use client"` wrapper implementing `GameCanvasProps` (`paused`, `endRequested`, `runId`, `onGameOver`, `onPauseRequest`), callbacks kept in refs so the engine is not recreated, shows `REQUIERE TECLADO` on touch-only devices.
   - An entry in `games/registry.ts` `PLAYABLE_GAMES` (`{ Component, controls }`, where `controls` is the legend under the CRT) and a matching row in the `games` table.
-  - Current games: `asteroides`, `caida`, `bloque-buster`. To add a new one, start with `/add-game`.
+  - Current games: `asteroides`, `tetris`, `arkanoid`. To add a new one, start with `/add-game`.

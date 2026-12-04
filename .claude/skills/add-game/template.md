@@ -8,8 +8,8 @@ Es la forma que debe tener `specs/NN-juego-<id>.md`.
 
 Convenciones de nombres:
 
-- `<id>`: el slug del catálogo (`caida`).
-- `<Id>Canvas`: el componente (`CaidaCanvas`).
+- `<id>`: el slug del catálogo (`tetris`).
+- `<Id>Canvas`: el componente (`TetrisCanvas`).
 - `<Name>`: el prefijo de tipos del motor, en inglés como en SPEC 03 (`Tetris` → `TetrisEngine`, `createTetrisEngine`).
 
 ---

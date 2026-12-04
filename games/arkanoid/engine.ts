@@ -1,5 +1,5 @@
 /**
- * Motor de BLOQUE BUSTER, portado de references/started-games/04-arkanoid/game.js.
+ * Motor de ARKANOID, portado de references/started-games/04-arkanoid/game.js.
  *
  * Sin React y sin globales: todo el estado mutable vive dentro de la instancia
  * que devuelve createBreakoutEngine(). La pala, la pelota, los rebotes, la

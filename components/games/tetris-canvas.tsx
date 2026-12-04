@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
-import { createBreakoutEngine } from "@/games/bloque-buster/engine";
-import type { BreakoutEngine } from "@/games/bloque-buster/types";
+import { createTetrisEngine } from "@/games/tetris/engine";
+import type { TetrisEngine } from "@/games/tetris/types";
 import type { GameCanvasProps } from "@/games/registry";
 
 // Dispositivos sin teclado: el juego no arranca y se muestra un aviso.
@@ -21,7 +21,7 @@ function useTouchOnly() {
   return useSyncExternalStore(subscribeTouchOnly, isTouchOnly, () => false);
 }
 
-export function BloqueBusterCanvas({
+export function TetrisCanvas({
   paused,
   endRequested,
   runId,
@@ -29,7 +29,7 @@ export function BloqueBusterCanvas({
   onPauseRequest,
 }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const engineRef = useRef<BreakoutEngine | null>(null);
+  const engineRef = useRef<TetrisEngine | null>(null);
 
   // Callbacks en refs: cambiar de callback no recrea el motor.
   const onGameOverRef = useRef(onGameOver);
@@ -51,7 +51,7 @@ export function BloqueBusterCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || isTouchOnly()) return;
-    const engine = createBreakoutEngine(canvas, {
+    const engine = createTetrisEngine(canvas, {
       onGameOver: (score) => onGameOverRef.current(score),
       onPauseRequest: () => onPauseRequestRef.current(),
     });
@@ -110,7 +110,7 @@ export function BloqueBusterCanvas({
       <canvas
         ref={canvasRef}
         className="mono absolute inset-0 block h-full w-full"
-        aria-label="Partida de BLOQUE BUSTER"
+        aria-label="Partida de TETRIS"
       />
       {touchOnly && (
         <div className="crt-content z-5">

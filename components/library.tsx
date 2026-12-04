@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { GameCard } from "@/components/game-card";
 import { CATS, type Game } from "@/lib/games";
 
-/** Minúsculas y sin tildes, para que "cai" encuentre "CAÍDA". */
+/** Minúsculas y sin tildes, para que la búsqueda ignore los acentos. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export function Library({ games }: { games: Game[] }) {

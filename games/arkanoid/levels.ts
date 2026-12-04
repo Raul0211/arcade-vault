@@ -1,5 +1,5 @@
 /**
- * Niveles de BLOQUE BUSTER, idénticos a references/started-games/04-arkanoid/levels.js.
+ * Niveles de ARKANOID, idénticos a references/started-games/04-arkanoid/levels.js.
  * Solo datos: se calculan una vez al cargar el módulo, sin efectos.
  */
 export type BlockColor = "red" | "yellow" | "cyan" | "magenta" | "hotpink" | "green" | "gray";

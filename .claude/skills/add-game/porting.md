@@ -51,7 +51,7 @@ Es el modelo a copiar: `games/asteroides/` y `components/games/asteroides-canvas
 - **Gravedad** con `dropAccum` en ms, sin límite de `dt`.
 - **Fin**: `spawn()` colisiona, luego `endGame()` y el overlay. Ese punto pasa a `onGameOver`.
 - **Extras**: ghost piece (`ghostY`) y un toggle de tema con `localStorage` (`tetris-theme`), que se elimina.
-- **Fila candidata**: `caida` (PUZZLE, `cover-tetro`, magenta).
+- **Fila candidata**: `tetris` (PUZZLE, `cover-tetro`, magenta).
 
 ### `04-arkanoid`
 
@@ -68,7 +68,7 @@ Es el modelo a copiar: `games/asteroides/` y `components/games/asteroides-canvas
   - sprites a `public/games/<id>/` o redibujo neón vectorial;
   - sonido dentro o fuera;
   - ratón como extra.
-- **Fila candidata**: `bloque-buster` (ARCADE, `cover-bricks`, cyan).
+- **Fila candidata**: `arkanoid` (ARCADE, `cover-bricks`, cyan).
 
 ## Juego desde cero
 
