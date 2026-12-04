@@ -57,7 +57,7 @@ Usa `AskUserQuestion` en bloques de 3 a 4 preguntas. Pon primero tu recomendaci�
 **Bloque 1 — Catálogo y aspecto**
 
 - **Fila del catálogo.** Pregúntalo siempre, no lo asumas. Opciones:
-  - Reutilizar una fila existente cuyo concepto encaje (p. ej. Tetris → `caida`, Arkanoid → `bloque-buster`), renombrándola o no. Si se cambia el `id`, el patrón es el de SPEC 03 (`rocas` → `asteroides`: 404 en el id viejo, sin redirección ni migración de marcas).
+  - Reutilizar una fila existente cuyo concepto encaje (p. ej. Tetris → `tetris`, Arkanoid → `arkanoid`), renombrándola o no. Si se cambia el `id`, el patrón es el de SPEC 03 (`rocas` → `asteroides`: 404 en el id viejo, sin redirección ni migración de marcas).
   - Crear una fila nueva.
 - **Si la fila es nueva:** `id` (slug), `title` (mayúsculas, en español), `cat` (`ARCADE|PUZZLE|SHOOTER|VERSUS`), `color` (`cyan|magenta|yellow|green`), `sort_order` (al final por defecto) y una portada `cover-<algo>` nueva en `app/globals.css`, que se diseñará con `/frontend-design` al implementar. `best` y `plays` siguen siendo mock.
 - **Si se reutiliza:** si se reescriben `short` y `long` para describir el juego real (recomendado: sí, como en SPEC 03).

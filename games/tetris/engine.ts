@@ -1,5 +1,5 @@
 /**
- * Motor de CAÍDA, portado de references/started-games/03-tetris/game.js.
+ * Motor de TETRIS, portado de references/started-games/03-tetris/game.js.
  *
  * Sin React y sin globales: todo el estado mutable vive dentro de la instancia
  * que devuelve createTetrisEngine(). Las piezas (incluida la tuerca), la

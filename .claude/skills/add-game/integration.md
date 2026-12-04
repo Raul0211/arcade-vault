@@ -130,7 +130,7 @@ Copiar la estructura y cambiar solo el motor, los tipos y el `aria-label`:
 ## 6. Portadas — `app/globals.css`
 
 - La base `.cover-bg { position:absolute; inset:0 }` se combina con `game.cover` en `components/game-card.tsx` y `app/juegos/[id]/page.tsx`.
-- Las portadas existentes son `cover-bricks`, `cover-tetro`, `cover-snake`, `cover-glot`, `cover-invaders`, `cover-rocas`, `cover-rana` y `cover-duelo`. Son CSS puro: fondo con gradiente, arte con `::after` (y a veces `::before`) a base de gradientes en capas, colores `var(--cyan|--magenta|--yellow|--green|--ink)` y glow con `drop-shadow`.
+- Las portadas existentes son `cover-bricks`, `cover-tetro` y `cover-rocas`. Son CSS puro: fondo con gradiente, arte con `::after` (y a veces `::before`) a base de gradientes en capas, colores `var(--cyan|--magenta|--yellow|--green|--ink)` y glow con `drop-shadow`.
 - Una portada nueva sigue ese patrón y se diseña con `/frontend-design` (obligatorio por `CLAUDE.md`).
 
 ## 7. Next.js

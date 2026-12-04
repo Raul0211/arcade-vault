@@ -19,5 +19,4 @@ export const CATS: readonly ["TODOS", ...GameCategory[]] = [
   "ARCADE",
   "PUZZLE",
   "SHOOTER",
-  "VERSUS",
 ];
