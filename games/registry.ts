@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { AsteroidesCanvas } from "@/components/games/asteroides-canvas";
+import { BloqueBusterCanvas } from "@/components/games/bloque-buster-canvas";
 import { CaidaCanvas } from "@/components/games/caida-canvas";
 
 export interface GameCanvasProps {
@@ -27,5 +28,9 @@ export const PLAYABLE_GAMES: Partial<Record<string, PlayableGame>> = {
   caida: {
     Component: CaidaCanvas,
     controls: "← → MOVER · ↑ ROTAR · ↓ BAJAR · ESPACIO SOLTAR · P PAUSA",
+  },
+  "bloque-buster": {
+    Component: BloqueBusterCanvas,
+    controls: "← → MOVER · RATÓN MOVER · P PAUSA",
   },
 };
