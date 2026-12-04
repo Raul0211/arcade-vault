@@ -1,6 +1,6 @@
 # SPEC 03 — Primer juego real: ASTEROIDES
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-02
 > **Objetivo:** Portar el Asteroids de `references/started-games/02-asteroids/` a un motor TypeScript en canvas que sustituya a la simulación del Reproductor para el juego renombrado `ASTEROIDES`, guardando la puntuación final con el modal existente.
